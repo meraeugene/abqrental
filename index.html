@@ -92,6 +92,16 @@ input[aria-invalid=true]{border-color:var(--bad)}
 .help{color:var(--muted);font-size:13px}
 ::-webkit-calendar-picker-indicator{filter:invert(.8)}
 @media(max-width:520px){.search{grid-template-columns:1fr}}
+/* date/time inputs: iOS gives them a fixed intrinsic width that overflows; force them to fit their box */
+input[type=datetime-local],input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;width:100%;height:48px;line-height:46px;text-align:left;font-size:16px;padding:0 12px}
+input[type=datetime-local]::-webkit-date-and-time-value,input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0;min-height:1.2em}
+input[type=datetime-local]::-webkit-datetime-edit{padding:0;overflow:hidden}
+input[type=datetime-local]::-webkit-calendar-picker-indicator{margin-left:4px;opacity:.75}
+.field{min-width:0}
+/* pickup and return each get a full row in the hero search so the date and time never get cut off */
+.search .field:has(input[type=datetime-local]){grid-column:1/-1}
+@supports not selector(:has(*)){.search{grid-template-columns:1fr}}
+@media(max-width:640px){.form .field:has(input[type=datetime-local]){grid-column:1/-1}}
 /* facts strip */
 .facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .facts div{padding:24px 20px;border-left:1px solid var(--line)}.facts div:first-child{border-left:0}
@@ -153,7 +163,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
 .rate b{font-size:24px;font-variant-numeric:tabular-nums}
 /* booking */
 .booking{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:32px;padding-top:32px;padding-bottom:96px;align-items:start}
-@media(max-width:960px){.booking{grid-template-columns:1fr}}
+@media(max-width:960px){.booking{grid-template-columns:1fr}.booking .summary{order:-1;position:static}}
 .stepper{display:flex;gap:6px;list-style:none;padding:0;margin:0 0 28px;flex-wrap:wrap}
 .stepper li{flex:1 1 90px;font-size:13px;color:var(--muted);border-top:2px solid var(--line-strong);padding-top:8px}
 .step-now{display:none;font-size:14px;color:var(--muted);margin:-16px 0 24px}

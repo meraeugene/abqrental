@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Profit & expenses | ABQ Admin</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#000000">
+<link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body data-page="profit">
+<div class="splash" id="splash" aria-hidden="true"><img src="logo.png" alt="" width="458" height="267"><div class="bar"><i></i></div><div class="lab">Profit &amp; expenses</div></div>
+<a class="skip" href="#main">Skip to content</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 9.5V21h14V9.5"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+  <symbol id="i-car" viewBox="0 0 24 24"><path d="M5 16l1.5-5.5A2 2 0 018.4 9h7.2a2 2 0 011.9 1.5L19 16M3 16h18v3H3zM7 19v2M17 19v2"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M3 7h16a2 2 0 012 2v9a2 2 0 01-2 2H3zM3 7l12-3v3M16 13.5h.01"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0112 0v5l2 2H4zM10 21h4"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3l10 18H2zM12 10v5M12 18h.01"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></symbol>
+</svg>
+
+<div class="app">
+<aside class="side" id="side">
+  <a class="logo" href="index.html" aria-label="ABQ Car Rental website"><img src="apple-touch-icon.png" alt="" width="44" height="44"><span><b>ABQ Car Rental</b><small>Admin dashboard</small></span></a>
+  <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="sideNav"><svg class="i"><use href="#i-menu"/></svg></button>
+  <nav id="sideNav" aria-label="Dashboard">
+    <a href="admin.html" data-page="overview"><svg class="i"><use href="#i-home"/></svg>Overview</a>
+    <a href="admin-profit.html" data-page="profit"><svg class="i"><use href="#i-chart"/></svg>Profit &amp; expenses</a>
+    <a href="admin-fleet.html" data-page="fleet"><svg class="i"><use href="#i-car"/></svg>Profit per car</a>
+    <a href="admin-bookings.html" data-page="bookings"><svg class="i"><use href="#i-list"/></svg>Bookings<span class="count navPending" hidden>0</span></a>
+    <a href="admin-payments.html" data-page="payments"><svg class="i"><use href="#i-wallet"/></svg>Payments owed</a>
+    <a href="admin-reminders.html" data-page="reminders"><svg class="i"><use href="#i-bell"/></svg>Reminders</a>
+  </nav>
+  <div class="foot">
+    <a href="index.html">← Back to website</a>
+    <p>Signed in as owner (demo)</p>
+  </div>
+</aside>
+
+<main id="main">
+  <div class="demo-note" role="note"><svg class="i" style="margin-top:2px"><use href="#i-info"/></svg><span><b>Demo with sample numbers.</b> Once connected, every booking, payment and expense you record fills these pages automatically.</span></div>
+  <div class="topbar">
+    <div><h1>Profit &amp; expenses</h1><p id="periodText">Money in, money out, and what's left.</p></div>
+    <div class="seg" role="group" aria-label="Time period" id="periodSeg">
+      <button data-p="month" aria-pressed="true">This month</button>
+      <button data-p="q">Last 3 months</button>
+      <button data-p="ytd">This year</button>
+      <button data-p="12m">Last 12 months</button>
+    </div>
+  </div>
+  <div class="grid g-kpi" id="kpis"></div>
+<div style="margin-top:16px">    <div class="grid g-2">
+      <div class="card">
+        <h3>Revenue vs expenses</h3><p class="sub">Monthly, in pesos. Hover a month for the exact figures.</p>
+        <div class="legend"><span><i style="border-color:var(--rev)"></i>Revenue</span><span><i class="dash" style="border-color:var(--exp)"></i>Expenses</span></div>
+        <div class="chart" id="lineChart"></div>
+      </div>
+      <div class="card">
+        <h3>Where the money goes</h3><p class="sub" id="expSub">Expenses for the selected period.</p>
+        <div class="hbars" id="expBars"></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3>Net profit per month</h3><p class="sub">Revenue minus all expenses. This is what the business actually earned.</p>
+      <div class="chart" id="profitChart"></div>
+      <details class="numbers"><summary>See the monthly numbers as a table</summary>
+        <div class="scroll" style="margin-top:10px"><table class="t stack" id="monthTable"><thead><tr><th>Month</th><th class="n">Revenue</th><th class="n">Expenses</th><th class="n">Net profit</th><th class="n">Margin</th><th class="n">Bookings</th></tr></thead><tbody></tbody></table></div>
+      </details>
+    </div></div>
+</main>
+</div>
+<div class="tip" id="tip" role="tooltip"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="admin.js"></script>
+</body>
+</html>
