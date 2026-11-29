@@ -272,7 +272,7 @@ html:not(.splash-seen){overflow:hidden}
       <a href="#" data-jump="airport">Airport pickup</a>
       <a href="#" data-jump="trips">Trips</a>
       <a href="#" data-jump="faq">FAQ</a>
-      <a href="#admin">Admin preview</a>
+      <a href="admin.html">Admin dashboard</a>
     </nav>
     <a class="btn sm cta" href="#book">Book a car</a>
     <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="nav"><svg class="i"><use href="#i-menu"/></svg></button>
@@ -571,7 +571,7 @@ function renderPane(){const p=$('#pane');$('#stepper').innerHTML=STEPS.map((n,i)
   <div><p class="help">Account name</p><p style="font-weight:600;margin-bottom:12px">ABQ Car Rental</p><p class="help">Amount</p><p style="font-weight:600;font-size:22px;margin-bottom:16px">${peso(q.due)}</p>${drop('f-proof','Upload payment receipt','proof')}<span class="err" id="e-proof"></span></div></div>
   <div class="nav-row">${back}<button class="btn" data-go="1" id="submitBtn">Send booking request</button></div>`}
  if(st.step===5){p.innerHTML=`<div class="done"><div class="ring"><svg class="i" style="width:32px;height:32px"><use href="#i-check"/></svg></div><h2>Request sent</h2><p class="lede" style="margin:12px auto 20px">ABQ will check your receipt and confirm by text within 30 minutes during business hours. Your reference:</p><p class="ref">${esc(st.ref)}</p>
-  <div class="nav-row" style="justify-content:center"><a class="btn ghost" href="#">Back to home</a><a class="btn" href="#admin">See it in the admin preview</a></div></div>`;$('#summary').style.display='none';return}
+  <div class="nav-row" style="justify-content:center"><a class="btn ghost" href="#">Back to home</a><a class="btn" href="admin.html#bookings">See it in the admin dashboard</a></div></div>`;$('#summary').style.display='none';return}
  $('#summary').style.display='';renderSummary()}
 
 function readStep(){if(st.step===0){st.loc=$('#b-loc').value;st.retLoc=$('#b-ret').value;const s=new Date($('#b-start').value),e=new Date($('#b-end').value);const err=$('#b-err');

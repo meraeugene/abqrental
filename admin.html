@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin Dashboard | ABQ Car Rental</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#000000">
+<link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Readability first: one clear sans (Manrope), 16px base, dark ink on light panels, tabular numbers. */
+:root{
+  --side:#0b0b0b;--side-line:#262320;--side-ink:#e9e4dc;--side-muted:#a49d92;
+  --bg:#f4f2ee;--card:#ffffff;--line:#e3ded6;--line-strong:#cfc8bd;
+  --ink:#16140f;--ink-2:#4a453d;--muted:#5f594f;
+  --gold:#B89460;--gold-dk:#7a5c2e;--gold-bg:#f6efe3;
+  --rev:#257de0;--exp:#f47230;--profit:#7a5c2e;
+  --good:#0a7d1c;--good-bg:#e7f5ea;--warn:#8a5a00;--warn-bg:#fff3d6;--bad:#b42a2b;--bad-bg:#fde8e8;
+  --r:10px;
+}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+a{color:inherit}
+h1,h2,h3{margin:0;line-height:1.2;font-weight:800;letter-spacing:-.01em}
+h1{font-size:clamp(26px,3vw,32px)}h2{font-size:21px}h3{font-size:17px}
+p{margin:0}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:4px}
+.skip{position:absolute;left:-999px;top:8px;background:var(--gold);color:#000;padding:10px 14px;border-radius:8px;z-index:100;font-weight:700}.skip:focus{left:8px}
+
+/* layout */
+.app{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:100vh}
+aside.side{background:var(--side);color:var(--side-ink);position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:22px 16px;border-right:1px solid var(--side-line)}
+.logo{display:flex;align-items:center;gap:12px;text-decoration:none;padding:0 8px 22px;border-bottom:1px solid var(--side-line)}
+.logo img{width:44px;height:44px;border-radius:8px}
+.logo b{display:block;font-size:17px;letter-spacing:.02em}.logo small{display:block;color:var(--side-muted);font-size:13px}
+.side nav{display:flex;flex-direction:column;gap:2px;margin-top:18px}
+.side nav a{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--side-ink);font-size:16px;font-weight:500;padding:11px 12px;border-radius:8px}
+.side nav a:hover{background:#1a1815}
+.side nav a.on{background:#1f1a12;color:#fff;box-shadow:inset 3px 0 0 var(--gold)}
+.side nav .count{margin-left:auto;background:var(--gold);color:#000;font-size:13px;font-weight:800;border-radius:99px;padding:1px 9px}
+.side .foot{margin-top:auto;border-top:1px solid var(--side-line);padding-top:16px;display:flex;flex-direction:column;gap:8px}
+.side .foot a{color:var(--side-ink);font-size:15px;text-decoration:none;padding:10px 12px;border:1px solid #3d3730;border-radius:8px;text-align:center;font-weight:600}
+.side .foot a:hover{border-color:var(--gold)}
+.side .foot p{color:var(--side-muted);font-size:13px;padding:0 4px}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+main{padding:28px clamp(16px,3vw,40px) 80px;max-width:1360px;width:100%}
+.demo-note{background:var(--gold-bg);border:1px solid #e4d3b3;color:#4d3a1a;border-radius:var(--r);padding:12px 16px;font-size:15px;margin-bottom:22px;display:flex;gap:10px;align-items:flex-start}
+.topbar{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.topbar p{color:var(--muted);margin-top:6px;font-size:16px}
+.seg{display:inline-flex;background:var(--card);border:1px solid var(--line-strong);border-radius:10px;padding:4px;gap:2px;flex-wrap:wrap}
+.seg button{font:600 15px/1 Manrope,sans-serif;color:var(--ink-2);background:none;border:0;border-radius:7px;padding:10px 14px;cursor:pointer;min-height:40px}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.seg button:hover:not([aria-pressed=true]){background:#efebe4}
+
+section.block{margin-top:36px}
+.block-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.block-head p{color:var(--muted);font-size:15px;margin-top:4px;max-width:70ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.card h3{margin-bottom:4px}.card .sub{color:var(--muted);font-size:15px;margin-bottom:14px}
+.grid{display:grid;gap:16px}
+.g-kpi{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g-2{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.g-2e{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:1180px){.g-kpi{grid-template-columns:repeat(2,minmax(0,1fr))}.g-2,.g-3{grid-template-columns:1fr}}
+@media(max-width:720px){.g-2e{grid-template-columns:1fr}}
+
+/* KPI tiles */
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;display:flex;flex-direction:column;gap:6px}
+.kpi .lab{font-size:15px;font-weight:600;color:var(--ink-2)}
+.kpi .val{font-size:clamp(26px,2.6vw,32px);font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.kpi .delta{font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:4px}
+.kpi .delta.up{color:var(--good)}.kpi .delta.down{color:var(--bad)}
+.kpi .hint{font-size:14px;color:var(--muted)}
+.kpi.hero{background:#121110;border-color:#121110;color:#fff}
+.kpi.hero .lab{color:#e2d6c2}.kpi.hero .hint{color:#bdb4a6}.kpi.hero .val{color:#fff}
+.kpi.hero .delta.up{color:#7fd894}.kpi.hero .delta.down{color:#ff9d9d}
+
+/* insights */
+.insights{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:16px}
+@media(max-width:1000px){.insights{grid-template-columns:1fr}}
+.ins{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:var(--r);padding:16px 18px}
+.ins b{display:block;font-size:16px;margin-bottom:4px}.ins p{color:var(--ink-2);font-size:15px}
+.ins .money{font-weight:800;color:var(--ink)}
+
+/* charts */
+.chart{position:relative;width:100%}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart text{font-family:Manrope,sans-serif;fill:var(--muted);font-size:14px}
+.chart .lbl{fill:var(--ink);font-weight:700;font-size:14px}
+
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:15px;color:var(--ink-2);margin-bottom:10px}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.legend i{width:22px;height:0;border-top:3px solid}
+.legend i.dash{border-top-style:dashed}
+.legend i.box{width:14px;height:14px;border:0;border-radius:3px}
+.tip{position:fixed;z-index:80;pointer-events:none;background:#16140f;color:#fff;border-radius:8px;padding:10px 12px;font-size:14px;line-height:1.5;box-shadow:0 8px 24px rgba(0,0,0,.25);opacity:0;transition:opacity .12s;max-width:280px}
+.tip.show{opacity:1}.tip b{font-size:15px}.tip .row{display:flex;justify-content:space-between;gap:18px}.tip .sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+details.numbers{margin-top:12px}details.numbers summary{cursor:pointer;font-weight:700;font-size:15px;color:var(--gold-dk);padding:6px 0;min-height:32px}
+
+/* horizontal bars */
+.hbars{display:flex;flex-direction:column;gap:12px}
+.hbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;font-size:15px;cursor:default}
+.hbar .t{font-weight:600}.hbar .v{font-weight:700;text-align:right}
+.hbar .track{grid-column:1/-1;height:12px;background:#efebe4;border-radius:6px;overflow:hidden}
+.hbar .fill{height:100%;border-radius:6px;background:var(--ink-2)}
+.hbar .pct{color:var(--muted);font-weight:500}
+
+/* tables */
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table.t{width:100%;border-collapse:collapse;font-size:15px}
+table.t th{text-align:left;font-size:14px;font-weight:700;color:var(--ink-2);padding:10px 12px;border-bottom:2px solid var(--line-strong);white-space:nowrap;background:#faf8f5}
+table.t td{padding:12px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.t td.n,table.t th.n{text-align:right;white-space:nowrap}
+table.t tbody tr:hover td{background:#fbf9f6}
+table.t tfoot td{font-weight:800;border-top:2px solid var(--line-strong);border-bottom:0;padding-top:14px}
+th button.sort{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0;display:inline-flex;gap:4px;align-items:center}
+.car-name{font-weight:700}.car-sub{color:var(--muted);font-size:14px}
+.mini{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.mini .track{width:70px;height:8px;background:#efebe4;border-radius:4px;overflow:hidden}.mini .fill{height:100%;background:var(--profit);border-radius:4px}
+.neg{color:var(--bad);font-weight:700}
+
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;padding:4px 10px;border-radius:99px;white-space:nowrap}
+.badge.ok{background:var(--good-bg);color:var(--good)}.badge.warn{background:var(--warn-bg);color:var(--warn)}.badge.bad{background:var(--bad-bg);color:var(--bad)}.badge.mute{background:#eeeae3;color:var(--ink-2)}.badge.gold{background:var(--gold-bg);color:var(--gold-dk)}
+.badge svg.i{width:14px;height:14px;stroke-width:2.4}
+
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px}
+.list li:last-child{border-bottom:0}
+.list .when{min-width:74px;font-weight:800;font-size:15px}
+.list .what{flex:1}.list .what b{display:block;font-size:16px}.list .what span{color:var(--muted)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:#fff;font:700 14px/1 Manrope,sans-serif;cursor:pointer;text-decoration:none}
+.btn:hover{background:#2c2820}.btn.ghost{background:#fff;color:var(--ink);border-color:var(--line-strong)}.btn.ghost:hover{border-color:var(--ink)}
+.acts{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#16140f;color:#fff;padding:12px 18px;border-radius:8px;opacity:0;transition:opacity .2s,transform .2s;z-index:90;pointer-events:none;font-size:15px;max-width:90vw}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* mobile: sidebar becomes a top bar with a scrollable menu */
+.menu-btn{display:none}
+@media(max-width:900px){
+  .app{grid-template-columns:1fr}
+  aside.side{position:sticky;top:0;z-index:50;height:auto;padding:10px 14px;flex-direction:row;align-items:center;flex-wrap:wrap;gap:8px}
+  .logo{border:0;padding:0}.logo img{width:38px;height:38px}
+  .menu-btn{display:inline-flex;margin-left:auto;align-items:center;justify-content:center;width:44px;height:44px;border-radius:8px;background:none;border:1px solid #3d3730;color:#fff;cursor:pointer}
+  .side nav,.side .foot{display:none;width:100%}
+  aside.side.open nav,aside.side.open .foot{display:flex}
+  .side nav{margin-top:6px}.side .foot{margin-top:6px;padding-bottom:6px}
+}
+@media(max-width:480px){.g-kpi{grid-template-columns:1fr}}
+@media(max-width:640px){
+  body{font-size:16px}
+  .stack thead{display:none}
+  .stack tr{display:grid;padding:10px 0;border-bottom:1px solid var(--line)}
+  .stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:4px 0;text-align:right}
+  .stack td::before{content:attr(data-l);color:var(--muted);font-weight:600;text-align:left}
+  .stack td.n{text-align:right}.stack .acts{justify-content:flex-end}
+  .stack tfoot tr{border-bottom:0}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{aside.side,.seg,.demo-note,.acts{display:none}.app{display:block}body{background:#fff}.card,.kpi{break-inside:avoid}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 9.5V21h14V9.5"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+  <symbol id="i-car" viewBox="0 0 24 24"><path d="M5 16l1.5-5.5A2 2 0 018.4 9h7.2a2 2 0 011.9 1.5L19 16M3 16h18v3H3zM7 19v2M17 19v2"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M3 7h16a2 2 0 012 2v9a2 2 0 01-2 2H3zM3 7l12-3v3M16 13.5h.01"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0112 0v5l2 2H4zM10 21h4"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3l10 18H2zM12 10v5M12 18h.01"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></symbol>
+</svg>
+
+<div class="app">
+<aside class="side" id="side">
+  <a class="logo" href="index.html" aria-label="ABQ Car Rental website"><img src="apple-touch-icon.png" alt="" width="44" height="44"><span><b>ABQ Car Rental</b><small>Admin dashboard</small></span></a>
+  <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="sideNav"><svg class="i"><use href="#i-menu"/></svg></button>
+  <nav id="sideNav" aria-label="Dashboard">
+    <a href="#overview" class="on"><svg class="i"><use href="#i-home"/></svg>Overview</a>
+    <a href="#profit"><svg class="i"><use href="#i-chart"/></svg>Profit &amp; expenses</a>
+    <a href="#fleet"><svg class="i"><use href="#i-car"/></svg>Profit per car</a>
+    <a href="#bookings"><svg class="i"><use href="#i-list"/></svg>Bookings<span class="count" id="navPending">0</span></a>
+    <a href="#payments"><svg class="i"><use href="#i-wallet"/></svg>Payments owed</a>
+    <a href="#reminders"><svg class="i"><use href="#i-bell"/></svg>Reminders</a>
+  </nav>
+  <div class="foot">
+    <a href="index.html">← Back to website</a>
+    <p>Signed in as owner (demo)</p>
+  </div>
+</aside>
+
+<main id="main">
+  <div class="demo-note" role="note"><svg class="i" style="margin-top:2px"><use href="#i-info"/></svg><span><b>Demo with sample numbers.</b> Once connected, every booking, payment and expense you record fills this page automatically. No more adding up Messenger chats and notebooks at the end of the month.</span></div>
+
+  <div class="topbar" id="overview">
+    <div><h1>Good day, ABQ</h1><p id="periodText">Here's how the business is doing.</p></div>
+    <div class="seg" role="group" aria-label="Time period" id="periodSeg">
+      <button data-p="month" aria-pressed="true">This month</button>
+      <button data-p="q">Last 3 months</button>
+      <button data-p="ytd">This year</button>
+      <button data-p="12m">Last 12 months</button>
+    </div>
+  </div>
+
+  <div class="grid g-kpi" id="kpis"></div>
+  <div class="insights" id="insights"></div>
+
+  <section class="block" id="profit">
+    <div class="block-head"><div><h2>Profit &amp; expenses</h2><p>Money in, money out, and what's left. Last 12 months, the selected period is darker.</p></div></div>
+    <div class="grid g-2">
+      <div class="card">
+        <h3>Revenue vs expenses</h3><p class="sub">Monthly, in pesos. Hover a month for the exact figures.</p>
+        <div class="legend"><span><i style="border-color:var(--rev)"></i>Revenue</span><span><i class="dash" style="border-color:var(--exp)"></i>Expenses</span></div>
+        <div class="chart" id="lineChart"></div>
+      </div>
+      <div class="card">
+        <h3>Where the money goes</h3><p class="sub" id="expSub">Expenses for the selected period.</p>
+        <div class="hbars" id="expBars"></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3>Net profit per month</h3><p class="sub">Revenue minus all expenses. This is what the business actually earned.</p>
+      <div class="chart" id="profitChart"></div>
+      <details class="numbers"><summary>See the monthly numbers as a table</summary>
+        <div class="scroll" style="margin-top:10px"><table class="t stack" id="monthTable"><thead><tr><th>Month</th><th class="n">Revenue</th><th class="n">Expenses</th><th class="n">Net profit</th><th class="n">Margin</th><th class="n">Bookings</th></tr></thead><tbody></tbody></table></div>
+      </details>
+    </div>
+  </section>
+
+  <section class="block" id="fleet">
+    <div class="block-head"><div><h2>Profit per car</h2><p>Which units make money and which ones sit in the garage. Click a column to sort.</p></div></div>
+    <div class="card">
+      <div class="scroll"><table class="t stack" id="carTable">
+        <thead><tr>
+          <th><button class="sort" data-k="name">Car</button></th>
+          <th class="n"><button class="sort" data-k="units">Units</button></th>
+          <th class="n"><button class="sort" data-k="days">Days rented</button></th>
+          <th class="n"><button class="sort" data-k="util">Usage</button></th>
+          <th class="n"><button class="sort" data-k="rev">Revenue</button></th>
+          <th class="n"><button class="sort" data-k="cost">Costs</button></th>
+          <th class="n"><button class="sort" data-k="profit">Net profit</button></th>
+          <th class="n"><button class="sort" data-k="perUnit">Profit per unit</button></th>
+        </tr></thead><tbody></tbody><tfoot></tfoot></table></div>
+    </div>
+    <div class="grid g-2e" style="margin-top:16px">
+      <div class="card"><h3>Where bookings come from</h3><p class="sub">Bookings in the selected period by channel.</p><div class="hbars" id="srcBars"></div>
+        <h3 style="margin-top:26px">Self-drive vs with driver</h3><p class="sub">Share of revenue in the selected period.</p><div class="hbars" id="modeBars"></div></div>
+      <div class="card"><h3>Busiest pickup days</h3><p class="sub">Average pickups per weekday. Plan staff and car prep around these.</p><div class="hbars" id="dayBars"></div></div>
+    </div>
+  </section>
+
+  <section class="block" id="bookings">
+    <div class="block-head"><div><h2>Bookings</h2><p>Requests from the website land here. Accept or decline in one tap; the renter gets an email.</p></div></div>
+    <div class="grid">
+      <div class="card">
+        <h3>Latest requests</h3><p class="sub">Newest first.</p>
+        <div class="scroll"><table class="t stack" id="reqTable"><thead><tr><th>Ref</th><th>Renter</th><th>Car</th><th>Dates</th><th class="n">Total</th><th>Status</th><th class="n"><span class="sr" style="position:absolute;left:-9999px">Actions</span></th></tr></thead><tbody></tbody></table></div>
+      </div>
+      <div class="card">
+        <h3>Today</h3><p class="sub" id="todayDate"></p>
+        <ul class="list" id="todayList"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="payments">
+    <div class="block-head"><div><h2>Payments owed</h2><p>Balances still to collect and deposits to give back, so nothing slips.</p></div></div>
+    <div class="grid g-2">
+      <div class="card"><h3>Balances to collect</h3><p class="sub" id="owedSub"></p>
+        <div class="scroll"><table class="t stack" id="owedTable"><thead><tr><th>Renter</th><th>Car</th><th>Due</th><th class="n">Balance</th><th class="n"></th></tr></thead><tbody></tbody></table></div></div>
+      <div class="card"><h3>Security deposits held</h3><p class="sub" id="depSub"></p>
+        <div class="scroll"><table class="t stack" id="depTable"><thead><tr><th>Renter</th><th>Car</th><th>Return</th><th class="n">Deposit</th></tr></thead><tbody></tbody></table></div></div>
+    </div>
+  </section>
+
+  <section class="block" id="reminders">
+    <div class="block-head"><div><h2>Reminders</h2><p>Maintenance and papers that cost money if missed.</p></div></div>
+    <div class="card"><div class="scroll"><table class="t stack" id="remTable"><thead><tr><th>Unit</th><th>What</th><th>Due</th><th>Status</th></tr></thead><tbody></tbody></table></div></div>
+  </section>
+</main>
+</div>
+<div class="tip" id="tip" role="tooltip"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const peso=n=>(n<0?'−':'')+'₱'+Math.abs(Math.round(n)).toLocaleString('en-PH');
+const short=n=>{const a=Math.abs(n);return (n<0?'−':'')+'₱'+(a>=1e6?(a/1e6).toFixed(2).replace(/\.?0+$/,'')+'M':a>=1e3?Math.round(a/1e3)+'k':Math.round(a))};
+const pct=n=>Math.round(n*100)+'%';
+const DAY=864e5;
+
+/* ---------- sample data (same fleet & rates as the website) ---------- */
+const CARS=[
+ {id:'toyota-wigo',name:'Toyota Wigo',cat:'Hatchback',self:1300,drv:2300,units:4,u:.70,cost:420},
+ {id:'toyota-vios',name:'Toyota Vios',cat:'Sedan',self:1500,drv:2500,units:5,u:.74,cost:470},
+ {id:'toyota-raize',name:'Toyota Raize',cat:'Crossover',self:2000,drv:3000,units:3,u:.62,cost:610},
+ {id:'toyota-avanza',name:'Toyota Avanza 2026',cat:'7-seater MPV',self:2200,drv:3200,units:4,u:.66,cost:690},
+ {id:'mitsubishi-xpander',name:'Mitsubishi Xpander',cat:'7-seater MPV',self:2300,drv:3300,units:3,u:.71,cost:700},
+ {id:'toyota-innova',name:'Toyota Innova',cat:'8-seater MPV',self:2800,drv:3800,units:3,u:.64,cost:860},
+ {id:'toyota-fortuner',name:'Toyota Fortuner',cat:'SUV',self:3500,drv:4500,units:2,u:.69,cost:1050},
+ {id:'toyota-hilux-travo',name:'Toyota Hilux Travo',cat:'Pickup',self:3500,drv:4500,units:1,u:.48,cost:1080},
+ {id:'toyota-hilux-conquest',name:'Toyota Hilux Conquest',cat:'Pickup',self:3800,drv:4800,units:1,u:.41,cost:1150},
+ {id:'hiace-commuter',name:'Hiace Commuter Deluxe',cat:'15-seater van',self:4000,drv:5000,units:1,u:.29,cost:1550},
+ {id:'toyota-hiace-tourer',name:'Toyota Hiace Tourer',cat:'Van, with driver only',self:0,drv:6500,units:1,u:.55,cost:1700}
+];
+const byId=id=>CARS.find(c=>c.id===id);
+/* 12 months ending Nov 2026; seasonality: Christmas, summer & Holy Week, Kagay-an fest (Aug) */
+const MONTHS=[];{const end=new Date(2026,10,1);for(let i=11;i>=0;i--)MONTHS.push(new Date(end.getFullYear(),end.getMonth()-i,1))}
+const SEASON={0:.92,1:.80,2:.94,3:1.10,4:1.06,5:.88,6:.82,7:1.05,8:.86,9:.90,10:.97,11:1.22};
+const GROWTH=i=>.90+i*.012; // business slowly growing
+let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
+const dim=d=>new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
+/* per month per car: days rented, revenue (with driver share & discounts), variable cost */
+const DATA=MONTHS.map((m,mi)=>{const days=dim(m);const cars={};let rev=0,var_=0,drvDays=0,bk=0,selfRev=0,drvRev=0;
+ CARS.forEach(c=>{const util=Math.min(.95,c.u*SEASON[m.getMonth()]*GROWTH(mi)*(.92+rnd()*.16));const rd=Math.round(c.units*days*util);
+  const drvShare=c.self?(.28+rnd()*.1):1;const dDays=Math.round(rd*drvShare),sDays=rd-dDays;
+  const r=(sDays*c.self+dDays*c.drv)*.95;/* ~5% given back in 3+ day discounts */
+  const v=rd*c.cost;cars[c.id]={days:rd,rev:r,cost:v,self:sDays*c.self*.95,drv:dDays*c.drv*.95};
+  rev+=r;var_+=v;drvDays+=dDays;selfRev+=sDays*c.self*.95;drvRev+=dDays*c.drv*.95;bk+=Math.round(rd/3.1)});
+ const exp={
+  'Car loan payments':470000,
+  'Driver salaries':Math.round(drvDays*650),
+  'Maintenance & repairs':Math.round(var_*.55+(mi%4===2?48000:0)),
+  'Fuel, wash & supplies':Math.round(var_*.30),
+  'Insurance & registration':Math.round(118000/12*12/12+ (m.getMonth()===2?65000:0)+38000),
+  'Office, rent & utilities':42000,
+  'Facebook ads & marketing':Math.round(15000+rnd()*9000)
+ };
+ const late=Math.round(bk*.08)*600;rev+=late;
+ const totalExp=Object.values(exp).reduce((a,b)=>a+b,0);
+ return{m,rev,exp,totalExp,profit:rev-totalExp,cars,bookings:bk,selfRev,drvRev,late}});
+
+const PERIODS={month:[11,11,'November 2026'],q:[9,11,'September to November 2026'],ytd:[1,11,'January to November 2026'],'12m':[0,11,'December 2025 to November 2026']};
+const PREV={month:[10,10],q:[6,8],ytd:null,'12m':null};
+let period='month';
+
+function agg(a,b){const s=DATA.slice(a,b+1);const o={rev:0,totalExp:0,profit:0,bookings:0,selfRev:0,drvRev:0,late:0,exp:{},cars:{},days:0};
+ s.forEach(d=>{o.rev+=d.rev;o.totalExp+=d.totalExp;o.profit+=d.profit;o.bookings+=d.bookings;o.selfRev+=d.selfRev;o.drvRev+=d.drvRev;o.late+=d.late;o.days+=dim(d.m);
+  for(const k in d.exp)o.exp[k]=(o.exp[k]||0)+d.exp[k];
+  for(const k in d.cars){const c=o.cars[k]||(o.cars[k]={days:0,rev:0,cost:0});c.days+=d.cars[k].days;c.rev+=d.cars[k].rev;c.cost+=d.cars[k].cost}});
+ return o}
+
+/* ---------- KPIs + insights ---------- */
+const totalUnits=CARS.reduce((a,c)=>a+c.units,0);
+function delta(cur,prev,label){if(prev==null)return '';const d=(cur-prev)/Math.abs(prev);const up=d>=0;
+ return `<span class="delta ${up?'up':'down'}"><svg class="i" style="width:16px;height:16px"><use href="#i-${up?'up':'down'}"/></svg>${Math.abs(Math.round(d*100))}% vs ${label}</span>`}
+function allocCost(o,id){/* car-level cost = variable cost + its share of fixed costs (loan, insurance, office, ads) by unit count */
+ const c=byId(id);const fixed=['Car loan payments','Insurance & registration','Office, rent & utilities','Facebook ads & marketing'].reduce((a,k)=>a+(o.exp[k]||0),0);
+ const drv=(o.exp['Driver salaries']||0);const totalDrvDays=Object.keys(o.cars).reduce((a,k)=>a+(byId(k).self?0:0),0);
+ const share=fixed*c.units/totalUnits;const varCost=o.cars[id].cost*.85; // maintenance + fuel/wash
+ const drvShare=drv*(o.cars[id].rev/o.rev)*.9;return share+varCost+drvShare}
+function renderKPIs(){const [a,b,label]=PERIODS[period];const o=agg(a,b);const pv=PREV[period]?agg(...PREV[period]):null;const pl=period==='month'?'October':'Jun–Aug';
+ const util=Object.values(o.cars).reduce((s,c)=>s+c.days,0)/(totalUnits*o.days);
+ const margin=o.profit/o.rev;
+ $('#periodText').textContent=`Showing ${label}.`;
+ const owed=OWED.reduce((s,x)=>s+x.bal,0);
+ $('#kpis').innerHTML=[
+  `<div class="kpi hero"><span class="lab">Net profit</span><span class="val">${peso(o.profit)}</span>${delta(o.profit,pv&&pv.profit,pl)}<span class="hint">${pct(margin)} of every peso earned is kept</span></div>`,
+  `<div class="kpi"><span class="lab">Revenue</span><span class="val">${peso(o.rev)}</span>${delta(o.rev,pv&&pv.rev,pl)}<span class="hint">${o.bookings.toLocaleString()} bookings</span></div>`,
+  `<div class="kpi"><span class="lab">Expenses</span><span class="val">${peso(o.totalExp)}</span>${pv?delta(o.totalExp,pv.totalExp,pl).replace(/delta (up|down)/,m=>m.includes('up')?'delta down':'delta up'):''}<span class="hint">Loans, drivers, repairs and more</span></div>`,
+  `<div class="kpi"><span class="lab">Fleet usage</span><span class="val">${pct(util)}</span>${pv?delta(util,Object.values(pv.cars).reduce((s,c)=>s+c.days,0)/(totalUnits*pv.days),pl):''}<span class="hint">of ${totalUnits} units rented on an average day</span></div>`
+ ].join('');
+ /* insights */
+ const rows=carRows(o);const best=[...rows].sort((x,y)=>y.perUnit-x.perUnit)[0];const worst=[...rows].sort((x,y)=>x.util-y.util)[0];
+ const idleDays=Math.round(worst.units*o.days*(1-worst.util));const c=byId(worst.id);
+ $('#insights').innerHTML=`
+  <div class="ins"><b>Best earner: ${esc(best.name)}</b><p>Each unit made <span class="money">${peso(best.perUnit)}</span> profit in this period. Worth adding another unit before peak season.</p></div>
+  <div class="ins"><b>Sitting idle: ${esc(worst.name)}</b><p>Rented only ${pct(worst.util)} of the time. ${idleDays} empty days is about <span class="money">${peso(idleDays*(c.self||c.drv)*.5)}</span> missed even at half price. Try a promo or group-trip package.</p></div>
+  <div class="ins"><b>Money still to collect</b><p><span class="money">${peso(owed)}</span> in balances from ${OWED.length} renters, plus <span class="money">${peso(o.late)}</span> earned from late-return fees that used to go untracked.</p></div>`}
+
+/* ---------- charts ---------- */
+const tip=$('#tip');
+function showTip(e,html){tip.innerHTML=html;tip.classList.add('show');const x=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-10),y=Math.max(10,e.clientY-tip.offsetHeight-14);tip.style.left=x+'px';tip.style.top=y+'px'}
+const hideTip=()=>tip.classList.remove('show');
+document.addEventListener('pointermove',e=>{const t=e.target.closest('[data-tip]');if(t)showTip(e,t.dataset.tip);else hideTip()});
+document.addEventListener('focusin',e=>{const t=e.target.closest('[data-tip]');if(t){const r=t.getBoundingClientRect();showTip({clientX:r.left+r.width/2,clientY:r.top},t.dataset.tip)}});
+document.addEventListener('focusout',hideTip);
+const mlab=d=>d.toLocaleDateString('en-PH',{month:'short'});
+const mfull=d=>d.toLocaleDateString('en-PH',{month:'long',year:'numeric'});
+function niceMax(v){const p=Math.pow(10,Math.floor(Math.log10(v)));return Math.ceil(v/p/.5)*.5*p}
+function monthTip(d){return esc(`<b>${mfull(d.m)}</b><div class="row"><span><i class="sw" style="background:#257de0"></i>Revenue</span><b>${peso(d.rev)}</b></div><div class="row"><span><i class="sw" style="background:#f47230"></i>Expenses</span><b>${peso(d.totalExp)}</b></div><div class="row"><span>Net profit</span><b>${peso(d.profit)}</b></div>`)}
+function renderLine(){const W=Math.max(300,$('#lineChart').clientWidth||720),narrow=W<560,H=narrow?240:300,L=narrow?48:58,R=narrow?66:78,T=14,B=34,iw=W-L-R,ih=H-T-B;const [a,b]=PERIODS[period];
+ const max=niceMax(Math.max(...DATA.map(d=>d.rev)));const x=i=>L+iw*i/11,y=v=>T+ih*(1-v/max);
+ const ticks=[0,.25,.5,.75,1].map(t=>t*max);
+ const path=k=>DATA.map((d,i)=>(i?'L':'M')+x(i).toFixed(1)+','+y(d[k]).toFixed(1)).join('');
+ const last=DATA[11];
+ let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Line chart of monthly revenue and expenses, December 2025 to November 2026">`;
+ s+=`<rect x="${x(a)-iw/22}" y="${T}" width="${x(b)-x(a)+iw/11}" height="${ih}" fill="#f3ede2"/>`;
+ ticks.forEach(t=>s+=`<line x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}" stroke="#ebe6de"/><text x="${L-8}" y="${y(t)+4}" text-anchor="end">${short(t)}</text>`);
+ DATA.forEach((d,i)=>{if(narrow&&i%2===0&&!(i>=a&&i<=b))return;s+=`<text x="${x(i)}" y="${H-10}" text-anchor="middle" ${i>=a&&i<=b?'style="fill:#16140f;font-weight:700"':''}>${mlab(d.m)}</text>`});
+ s+=`<path d="${path('totalExp')}" fill="none" stroke="#f47230" stroke-width="2.5" stroke-dasharray="7 5" stroke-linejoin="round"/>`;
+ s+=`<path d="${path('rev')}" fill="none" stroke="#257de0" stroke-width="2.5" stroke-linejoin="round"/>`;
+ s+=`<circle cx="${x(11)}" cy="${y(last.rev)}" r="5" fill="#257de0" stroke="#fff" stroke-width="2"/><circle cx="${x(11)}" cy="${y(last.totalExp)}" r="5" fill="#f47230" stroke="#fff" stroke-width="2"/>`;
+ const ly1=y(last.rev),ly2=y(last.totalExp),gap=Math.max(0,34-(ly2-ly1));
+ s+=`<text class="lbl" x="${x(11)+10}" y="${ly1+4-gap/2}">Revenue</text><text x="${x(11)+10}" y="${ly1+19-gap/2}" style="fill:#16140f">${short(last.rev)}</text>`;
+ s+=`<text class="lbl" x="${x(11)+10}" y="${ly2+4+gap/2}">Expenses</text><text x="${x(11)+10}" y="${ly2+19+gap/2}" style="fill:#16140f">${short(last.totalExp)}</text>`;
+ DATA.forEach((d,i)=>s+=`<rect x="${x(i)-iw/22}" y="${T}" width="${iw/11}" height="${ih}" fill="transparent" data-tip="${monthTip(d)}" tabindex="0" aria-label="${mfull(d.m)}: revenue ${peso(d.rev)}, expenses ${peso(d.totalExp)}"/>`);
+ $('#lineChart').innerHTML=s+'</svg>';
+ // crosshair
+ const svg=$('#lineChart svg');const ch=document.createElementNS('http://www.w3.org/2000/svg','line');ch.setAttribute('stroke','#16140f');ch.setAttribute('stroke-width','1');ch.setAttribute('y1',T);ch.setAttribute('y2',T+ih);ch.style.display='none';ch.style.pointerEvents='none';svg.appendChild(ch);
+ svg.addEventListener('pointerover',e=>{const r=e.target.closest('rect[data-tip]');if(!r){ch.style.display='none';return}const cx=+r.getAttribute('x')+iw/22;ch.setAttribute('x1',cx);ch.setAttribute('x2',cx);ch.style.display=''});
+ svg.addEventListener('pointerleave',()=>ch.style.display='none')}
+function renderProfit(){const W=Math.max(300,$('#profitChart').clientWidth||1000),narrow=W<560,H=narrow?220:250,L=narrow?48:58,R=10,T=26,B=34,iw=W-L-R,ih=H-T-B;const [a,b]=PERIODS[period];
+ const max=niceMax(Math.max(...DATA.map(d=>d.profit))*1.15),min=Math.min(0,...DATA.map(d=>d.profit));const y=v=>T+ih*(max-v)/(max-min);
+ const bw=iw/12;let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Bar chart of net profit per month">`;
+ [0,.5,1].map(t=>min+(max-min)*t).forEach(t=>s+=`<line x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}" stroke="#ebe6de"/><text x="${L-8}" y="${y(t)+4}" text-anchor="end">${short(t)}</text>`);
+ const best=DATA.reduce((m,d,i)=>d.profit>DATA[m].profit?i:m,0);
+ DATA.forEach((d,i)=>{const on=i>=a&&i<=b;const x0=L+bw*i+4,w=bw-8,top=y(Math.max(0,d.profit)),bot=y(Math.min(0,d.profit)),h=Math.max(2,bot-top),r=Math.min(4,w/2,h);
+  const pathD=d.profit>=0?`M${x0},${bot} V${top+r} Q${x0},${top} ${x0+r},${top} H${x0+w-r} Q${x0+w},${top} ${x0+w},${top+r} V${bot} Z`:`M${x0},${top} H${x0+w} V${bot-r} Q${x0+w},${bot} ${x0+w-r},${bot} H${x0+r} Q${x0},${bot} ${x0},${bot-r} Z`;
+  s+=`<path d="${pathD}" fill="${d.profit<0?'#b42a2b':on?'#7a5c2e':'#d9c7a6'}"/>`;
+  if((on&&(!narrow||b-a<3))||i===best)s+=`<text class="lbl" x="${x0+w/2}" y="${top-7}" text-anchor="middle">${short(d.profit)}</text>`;
+  if(!(narrow&&i%2===0&&!on))s+=`<text x="${x0+w/2}" y="${H-10}" text-anchor="middle" ${on?'style="fill:#16140f;font-weight:700"':''}>${mlab(d.m)}</text>`;
+  s+=`<rect x="${L+bw*i}" y="${T}" width="${bw}" height="${ih}" fill="transparent" data-tip="${monthTip(d)}" tabindex="0" aria-label="${mfull(d.m)}: net profit ${peso(d.profit)}"/>`});
+ $('#profitChart').innerHTML=s+'</svg>';
+ $('#monthTable tbody').innerHTML=DATA.map(d=>`<tr><td data-l="Month"><b>${mfull(d.m)}</b></td><td data-l="Revenue" class="n">${peso(d.rev)}</td><td data-l="Expenses" class="n">${peso(d.totalExp)}</td><td data-l="Net profit" class="n"><b>${peso(d.profit)}</b></td><td data-l="Margin" class="n">${pct(d.profit/d.rev)}</td><td data-l="Bookings" class="n">${d.bookings}</td></tr>`).join('')}
+function hbars(el,items,fmt,color){const max=Math.max(...items.map(i=>i[1]));const tot=items.reduce((a,i)=>a+i[1],0);
+ $(el).innerHTML=items.map(([t,v,extra])=>`<div class="hbar" data-tip="${esc(`<b>${esc(t)}</b><div class="row"><span>Amount</span><b>${fmt(v)}</b></div><div class="row"><span>Share</span><b>${pct(v/tot)}</b></div>`)}"><span class="t">${esc(t)}${extra?` <span class="pct">${extra}</span>`:''}</span><span class="v">${fmt(v)} <span class="pct">${pct(v/tot)}</span></span><div class="track"><div class="fill" style="width:${v/max*100}%;background:${color||'var(--ink-2)'}"></div></div></div>`).join('')}
+function renderBars(){const [a,b,label]=PERIODS[period];const o=agg(a,b);
+ $('#expSub').textContent=`${label}. Total ${peso(o.totalExp)}.`;
+ hbars('#expBars',Object.entries(o.exp).sort((x,y)=>y[1]-x[1]),peso,'#4a453d');
+ const bk=o.bookings;hbars('#srcBars',[['Website (online booking)',Math.round(bk*.46)],['Facebook Messenger',Math.round(bk*.31)],['Phone, Viber, WhatsApp',Math.round(bk*.15)],['Walk-in & repeat clients',bk-Math.round(bk*.46)-Math.round(bk*.31)-Math.round(bk*.15)]],v=>v.toLocaleString()+' bookings','#16140f');
+ hbars('#modeBars',[['Self-drive',o.selfRev],['With driver',o.drvRev]],peso,'#7a5c2e');
+ const w=[['Friday',9.4],['Saturday',8.7],['Thursday',6.1],['Sunday',5.2],['Monday',4.3],['Wednesday',3.9],['Tuesday',3.4]];hbars('#dayBars',w,v=>v.toFixed(1)+' pickups','#4a453d')}
+
+/* ---------- profit per car ---------- */
+let sortK='profit',sortDir=-1;
+function carRows(o){return CARS.map(c=>{const d=o.cars[c.id];const cost=allocCost(o,c.id);const profit=d.rev-cost;
+ return{id:c.id,name:c.name,cat:c.cat,units:c.units,days:d.days,util:d.days/(c.units*o.days),rev:d.rev,cost,profit,perUnit:profit/c.units}})}
+function renderCars(){const [a,b]=PERIODS[period];const o=agg(a,b);const rows=carRows(o).sort((x,y)=>(typeof x[sortK]==='string'?x[sortK].localeCompare(y[sortK]):x[sortK]-y[sortK])*sortDir);
+ const maxP=Math.max(...rows.map(r=>r.perUnit));
+ $('#carTable tbody').innerHTML=rows.map(r=>`<tr><td data-l="Car"><div class="car-name">${esc(r.name)}</div><div class="car-sub">${esc(r.cat)}</div></td><td data-l="Units" class="n">${r.units}</td><td data-l="Days rented" class="n">${r.days.toLocaleString()}</td>
+  <td data-l="Usage" class="n">${r.util<.45?`<span class="badge warn"><svg class="i"><use href="#i-alert"/></svg>${pct(r.util)} low</span>`:r.util>=.7?`<span class="badge ok"><svg class="i"><use href="#i-check"/></svg>${pct(r.util)}</span>`:pct(r.util)}</td>
+  <td data-l="Revenue" class="n">${peso(r.rev)}</td><td data-l="Costs" class="n">${peso(r.cost)}</td><td data-l="Net profit" class="n"><b class="${r.profit<0?'neg':''}">${peso(r.profit)}</b></td>
+  <td data-l="Profit per unit" class="n"><div class="mini"><b class="${r.perUnit<0?'neg':''}">${peso(r.perUnit)}</b><span class="track" aria-hidden="true"><span class="fill" style="display:block;width:${Math.max(0,r.perUnit/maxP*100)}%"></span></span></div></td></tr>`).join('');
+ const t=rows.reduce((s,r)=>({units:s.units+r.units,days:s.days+r.days,rev:s.rev+r.rev,cost:s.cost+r.cost,profit:s.profit+r.profit}),{units:0,days:0,rev:0,cost:0,profit:0});
+ $('#carTable tfoot').innerHTML=`<tr><td data-l="">All cars</td><td data-l="Units" class="n">${t.units}</td><td data-l="Days rented" class="n">${t.days.toLocaleString()}</td><td data-l="Usage" class="n">${pct(t.days/(t.units*o.days))}</td><td data-l="Revenue" class="n">${peso(t.rev)}</td><td data-l="Costs" class="n">${peso(t.cost)}</td><td data-l="Net profit" class="n">${peso(t.profit)}</td><td data-l="Profit per unit" class="n">${peso(t.profit/t.units)}</td></tr>`;
+ $$('#carTable th button.sort').forEach(btn=>{const th=btn.parentElement;th.setAttribute('aria-sort',btn.dataset.k===sortK?(sortDir>0?'ascending':'descending'):'none');btn.textContent=btn.textContent.replace(/ [▲▼]$/,'')+(btn.dataset.k===sortK?(sortDir>0?' ▲':' ▼'):'')})}
+$('#carTable thead').addEventListener('click',e=>{const b=e.target.closest('button.sort');if(!b)return;const k=b.dataset.k;if(sortK===k)sortDir*=-1;else{sortK=k;sortDir=k==='name'?1:-1}renderCars()});
+
+/* ---------- bookings, payments, reminders (live sample dates) ---------- */
+const today=new Date();today.setHours(0,0,0,0);
+const at=(d,h=9)=>{const x=new Date(today.getTime()+d*DAY);x.setHours(h);return x};
+const fmtD=d=>d.toLocaleDateString('en-PH',{month:'short',day:'numeric'});
+const fmtT=d=>d.toLocaleTimeString('en-PH',{hour:'numeric',minute:'2-digit'});
+let REQ=[
+ ['ABQ-2392','Mark T.','toyota-innova',3,7,'pending','drv'],['ABQ-2391','Siena P.','mitsubishi-xpander',5,8,'pending','self'],
+ ['ABQ-2390','Grace O.','toyota-raize',4,6,'pending','self'],['ABQ-2389','Kevin R.','toyota-wigo',0,6,'accepted','self'],
+ ['ABQ-2388','Team Gentry','toyota-hiace-tourer',2,5,'accepted','drv'],['ABQ-2387','Ana L.','toyota-avanza',1,4,'accepted','self'],
+ ['ABQ-2386','Rica M.','toyota-fortuner',-1,3,'ongoing','self'],['ABQ-2385','J. Dela Cruz','toyota-vios',0,2,'ongoing','self'],
+ ['ABQ-2384','Paolo V.','toyota-hilux-travo',-3,1,'ongoing','self'],['ABQ-2383','Leah S.','toyota-vios',-5,-1,'completed','drv']
+].map(([ref,name,car,s,e,status,mode])=>{const c=byId(car);const d=e-s;const base=(mode==='drv'?c.drv:c.self)*d;return{ref,name,car,start:at(s),end:at(e,10),status,mode,total:d>=3?base*.9:base}});
+/* bookings made on the website demo (same browser) show up here too */
+try{const saved=JSON.parse(localStorage.getItem('abq-demo')||'[]');saved.forEach(b=>{if(!byId(b.car))return;REQ.unshift({ref:b.ref,name:b.name||'Website renter',car:b.car,start:new Date(b.start),end:new Date(b.end),status:b.status||'pending',mode:'self',total:b.total||0,web:true})})}catch(e){}
+const ST={pending:['Waiting for review','warn','i-clock'],accepted:['Confirmed','ok','i-check'],ongoing:['On the road','gold','i-car'],completed:['Returned','mute','i-check'],rejected:['Declined','bad','i-x']};
+function renderReq(){const pend=REQ.filter(r=>r.status==='pending').length;$('#navPending').textContent=pend;$('#navPending').hidden=!pend;
+ $('#reqTable tbody').innerHTML=REQ.slice(0,10).map(r=>{const[l,c,ic]=ST[r.status]||ST.pending;return `<tr><td data-l="Ref" style="white-space:nowrap"><b>${esc(r.ref)}</b>${r.web?' <span class="badge gold">From website</span>':''}</td><td data-l="Renter" style="white-space:nowrap">${esc(r.name)}</td><td data-l="Car">${esc(byId(r.car).name)}</td><td data-l="Dates" style="white-space:nowrap">${fmtD(r.start)} – ${fmtD(r.end)}</td><td data-l="Total" class="n">${peso(r.total)}</td><td data-l="Status"><span class="badge ${c}"><svg class="i"><use href="#${ic}"/></svg>${l}</span></td>
+  <td data-l="" class="n"><div class="acts">${r.status==='pending'?`<button class="btn" data-act="accepted" data-ref="${esc(r.ref)}">Accept</button><button class="btn ghost" data-act="rejected" data-ref="${esc(r.ref)}">Decline</button>`:''}</div></td></tr>`}).join('')}
+$('#reqTable').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const r=REQ.find(x=>x.ref===b.dataset.ref);r.status=b.dataset.act;renderReq();renderToday();
+ toast(r.status==='accepted'?`${r.ref} confirmed. ${r.name} would get an email and calendar invite.`:`${r.ref} declined. The renter is notified.`)});
+function renderToday(){$('#todayDate').textContent=today.toLocaleDateString('en-PH',{weekday:'long',month:'long',day:'numeric'});
+ const items=[];REQ.forEach(r=>{if(['accepted','ongoing'].includes(r.status)){if(+new Date(r.start).setHours(0,0,0,0)===+today)items.push([r.start,'Pickup',r]);if(+new Date(r.end).setHours(0,0,0,0)===+today)items.push([r.end,'Return',r])}});
+ items.push([at(0,14),'Maintenance',{name:'Toyota Vios (unit 3)',car:'toyota-vios',note:'10,000 km service at Toyota CDO'}]);
+ items.sort((a,b)=>a[0]-b[0]);
+ $('#todayList').innerHTML=items.map(([t,k,r])=>`<li><span class="when">${fmtT(t)}</span><span class="what"><b>${k}: ${esc(r.name)}</b><span>${esc(r.note||byId(r.car).name+(k==='Pickup'?' · collect balance & check license':' · inspect car & fuel level'))}</span></span><span class="badge ${k==='Pickup'?'gold':k==='Return'?'ok':'mute'}">${k}</span></li>`).join('')}
+const OWED=[
+ {name:'Team Gentry',car:'toyota-hiace-tourer',due:at(2),bal:12500},{name:'Ana L.',car:'toyota-avanza',due:at(1),bal:4940},
+ {name:'Rica M.',car:'toyota-fortuner',due:at(-1),bal:11600,late:true},{name:'Kevin R.',car:'toyota-wigo',due:at(0),bal:6020},
+ {name:'Paolo V.',car:'toyota-hilux-travo',due:at(-3),bal:3200,late:true}];
+const DEPS=[{name:'Rica M.',car:'toyota-fortuner',ret:at(3)},{name:'J. Dela Cruz',car:'toyota-vios',ret:at(2)},{name:'Paolo V.',car:'toyota-hilux-travo',ret:at(1)},{name:'Kevin R.',car:'toyota-wigo',ret:at(6)}];
+function renderPay(){const tot=OWED.reduce((s,x)=>s+x.bal,0),late=OWED.filter(x=>x.late);
+ $('#owedSub').textContent=`${peso(tot)} total · ${late.length} past due.`;
+ $('#owedTable tbody').innerHTML=OWED.sort((a,b)=>a.due-b.due).map(x=>`<tr><td data-l="Renter" style="white-space:nowrap"><b>${esc(x.name)}</b></td><td data-l="Car">${esc(byId(x.car).name)}</td><td data-l="Due" style="white-space:nowrap">${x.late?`<span class="badge bad"><svg class="i"><use href="#i-alert"/></svg>Past due, ${fmtD(x.due)}</span>`:fmtD(x.due)}</td><td data-l="Balance" class="n"><b>${peso(x.bal)}</b></td><td data-l="" class="n"><button class="btn ghost" style="white-space:nowrap" data-remind="${esc(x.name)}">Send reminder</button></td></tr>`).join('');
+ $('#depSub').textContent=`${peso(DEPS.length*3000)} held (₱3,000 per self-drive). Give back when the car returns OK.`;
+ $('#depTable tbody').innerHTML=DEPS.sort((a,b)=>a.ret-b.ret).map(x=>`<tr><td data-l="Renter"><b>${esc(x.name)}</b></td><td data-l="Car">${esc(byId(x.car).name)}</td><td data-l="Return">${fmtD(x.ret)}</td><td data-l="Deposit" class="n">${peso(3000)}</td></tr>`).join('')}
+$('#owedTable').addEventListener('click',e=>{const b=e.target.closest('[data-remind]');if(b)toast(`Demo: a payment reminder would be sent to ${b.dataset.remind} by SMS and email.`)});
+function renderRem(){const R=[
+ ['Toyota Vios (unit 3)','10,000 km service',at(0),'bad','Today'],['Hiace Commuter Deluxe','Change oil & brake check',at(4),'warn','In 4 days'],
+ ['Toyota Fortuner (unit 1)','LTO registration renewal',at(9),'warn','In 9 days'],['Toyota Innova (unit 2)','Insurance policy expires',at(16),'mute','In 16 days'],
+ ['Toyota Wigo (unit 4)','Tire replacement (front)',at(21),'mute','In 3 weeks'],['Mitsubishi Xpander (unit 1)','Aircon cleaning',at(-2),'ok','Done']];
+ const ic={bad:'i-alert',warn:'i-clock',mute:'i-clock',ok:'i-check'};
+ $('#remTable tbody').innerHTML=R.map(([u,w,d,c,l])=>`<tr><td data-l="Unit"><b>${esc(u)}</b></td><td data-l="What">${esc(w)}</td><td data-l="Due">${fmtD(d)}</td><td data-l="Status"><span class="badge ${c}"><svg class="i"><use href="#${ic[c]}"/></svg>${l}</span></td></tr>`).join('')}
+
+/* ---------- misc ---------- */
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),3800)}
+$('#periodSeg').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(!b)return;period=b.dataset.p;$$('#periodSeg button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderPeriod()});
+function renderPeriod(){renderKPIs();renderLine();renderProfit();renderBars();renderCars()}
+const side=$('#side'),mb=$('#menuBtn');mb.addEventListener('click',()=>{const o=side.classList.toggle('open');mb.setAttribute('aria-expanded',o)});
+$$('#sideNav a').forEach(a=>a.addEventListener('click',()=>{side.classList.remove('open');mb.setAttribute('aria-expanded','false')}));
+const secs=['overview','profit','fleet','bookings','payments','reminders'].map(id=>document.getElementById(id));
+if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting)$$('#sideNav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+en.target.id))}),{rootMargin:'-30% 0px -60% 0px'});secs.forEach(s=>io.observe(s))}
+renderReq();renderToday();renderPay();renderRem();renderPeriod();
+let rz,lastW=innerWidth;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(innerWidth!==lastW){lastW=innerWidth;renderLine();renderProfit()}},150)});
+}
+</script>
+</body>
+</html>
