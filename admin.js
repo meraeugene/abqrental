@@ -210,14 +210,13 @@ renderReq();renderToday();renderPay();renderRem();renderPeriod();
 let rz,lastW=innerWidth;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(innerWidth!==lastW){lastW=innerWidth;renderLine();renderProfit()}},150)});
 }
 
-/* ---------- splash: logo screen on load and when moving between admin pages ---------- */
-(function(){const sp=document.getElementById('splash');if(!sp)return;const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
- const hide=()=>{sp.classList.add('out');setTimeout(()=>{sp.hidden=true},reduce?0:380)};
- const img=sp.querySelector('img');const go=()=>setTimeout(hide,reduce?150:750);
- if(img.complete)go();else{img.addEventListener('load',go,{once:true});setTimeout(hide,2000)}
+/* ---------- splash: plays exactly once per page load; waits for the logo so it never restarts ---------- */
+(function(){const sp=document.getElementById('splash');if(!sp||sp.dataset.run)return;sp.dataset.run='1';
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;let done=false,started=false;
+ const hide=()=>{if(done)return;done=true;sp.classList.add('out');setTimeout(()=>{sp.hidden=true},reduce?0:380)};
+ const start=()=>{if(started)return;started=true;sp.classList.add('ready');setTimeout(hide,reduce?150:850)};
+ const img=sp.querySelector('img');
+ if(img.complete&&img.naturalWidth)start();else{img.addEventListener('load',start,{once:true});img.addEventListener('error',hide,{once:true});setTimeout(hide,2500)}
  sp.addEventListener('click',hide);
- document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a||e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||a.target==='_blank')return;
-  const href=a.getAttribute('href');if(!/^admin[\w-]*\.html$/.test(href)||href===(location.pathname.split('/').pop()||''))return;
-  e.preventDefault();sp.hidden=false;sp.classList.remove('out');sp.classList.add('enter');setTimeout(()=>{location.href=href},reduce?0:260)});
- addEventListener('pageshow',e=>{if(e.persisted)sp.hidden=true});
+ addEventListener('pageshow',e=>{if(e.persisted){done=true;sp.hidden=true}});
 })();
